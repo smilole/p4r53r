@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TG Leads CRM</title>
+</head>
+<body>
+<h1>Telegram Leads</h1>
+
+<div id="leads"></div>
+
+<script>
+async function load() {
+    const res = await fetch("/leads")
+    const data = await res.json()
+
+    document.getElementById("leads").innerHTML =
+        data.map(m => `
+            <div style="border:1px solid #ccc; margin:10px; padding:10px;">
+                <b>${m.status}</b><br>
+                <b>${m.chat_title}</b><br>
+                ${m.text}
+            </div>
+        `).join("")
+}
+
+setInterval(load, 3000)
+load()
+</script>
+
+</body>
+</html>
