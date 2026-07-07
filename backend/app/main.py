@@ -1,20 +1,67 @@
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from time import monotonic
+from typing import AsyncIterator
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
-from app.core.config import settings
+from app.core.config import Settings, get_settings
+from app.core.exceptions import register_exception_handlers
+from app.core.logging import configure_logging
+from app.core.middleware import register_middleware
+from app.database.session import check_database_connection, close_database_connection
 
 
-def create_app() -> FastAPI:
-    application = FastAPI(title=settings.app_name)
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    configure_logging(settings)
+
+    logger = logging.getLogger(__name__)
+    application.state.started_at = datetime.now(timezone.utc)
+    application.state.started_at_monotonic = monotonic()
+
+    logger.info("application startup")
+    await check_database_connection()
+    logger.info("database connection verified")
+
+    try:
+        yield
+    finally:
+        await close_database_connection()
+        logger.info("application shutdown")
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    app_settings = settings or get_settings()
+    configure_logging(app_settings)
+
+    application = FastAPI(
+        title=app_settings.application.app_name,
+        debug=app_settings.application.debug,
+        version=app_settings.application.version,
+        lifespan=lifespan,
+    )
+
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins,
+        allow_origins=app_settings.application.cors_origin_list,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    application.include_router(api_router)
+    register_middleware(application)
+    register_exception_handlers(application)
+
+    application.include_router(
+        api_router,
+        prefix=app_settings.application.api_prefix,
+    )
     return application
 
 

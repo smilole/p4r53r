@@ -22,14 +22,30 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-telegram_leads_crm}
       POSTGRES_USER: ${POSTGRES_USER:-telegram_leads_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telegram_leads_password}
+      APP_NAME: ${APP_NAME:-Telegram Leads CRM}
+      APP_ENV: ${APP_ENV:-local}
+      DEBUG: ${DEBUG:-false}
+      API_PREFIX: ${API_PREFIX:-}
+      HOST: ${HOST:-0.0.0.0}
+      PORT: ${PORT:-8000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      VERSION: ${VERSION:-0.1.0}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-telegram_leads_user}:${POSTGRES_PASSWORD:-telegram_leads_password}@postgres:5432/${POSTGRES_DB:-telegram_leads_crm}
+      POOL_SIZE: ${POOL_SIZE:-5}
+      MAX_OVERFLOW: ${MAX_OVERFLOW:-10}
+      POOL_TIMEOUT: ${POOL_TIMEOUT:-30}
       API_ID: ${API_ID:-}
       API_HASH: ${API_HASH:-}
       SESSION_NAME: ${SESSION_NAME:-telegram_leads}
-      APP_ENV: ${APP_ENV:-local}
-      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:5173}
+      DEVICE_MODEL: ${DEVICE_MODEL:-Desktop}
+      SYSTEM_VERSION: ${SYSTEM_VERSION:-Windows}
+      APP_VERSION: ${APP_VERSION:-1.0}
+      LANG_CODE: ${LANG_CODE:-en}
+      SYSTEM_LANG_CODE: ${SYSTEM_LANG_CODE:-en}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:${PORT:-8000}"
     depends_on:
       postgres:
         condition: service_healthy

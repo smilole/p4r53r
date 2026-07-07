@@ -47,4 +47,22 @@ Services:
 
 ## Environment
 
-Backend variables are documented in `backend/.env.example`. Docker Compose provides local defaults and can be overridden with a root `.env` file.
+Backend configuration is centralized in `backend/app/core/config.py` and loaded with `pydantic-settings` from environment variables and `.env`.
+
+Settings are grouped into logical sections:
+
+- Application: `APP_NAME`, `APP_ENV`, `DEBUG`, `API_PREFIX`, `HOST`, `PORT`, `CORS_ORIGINS`, `VERSION`
+- Database: `DATABASE_URL`, `POOL_SIZE`, `MAX_OVERFLOW`, `POOL_TIMEOUT`
+- Telegram placeholders: `API_ID`, `API_HASH`, `SESSION_NAME`, `DEVICE_MODEL`, `SYSTEM_VERSION`, `APP_VERSION`, `LANG_CODE`, `SYSTEM_LANG_CODE`
+- Logging: `LOG_LEVEL`
+- Frontend: `FRONTEND_URL`
+
+Docker Compose provides local defaults and can be overridden with a root `.env` file. For backend-only local development, copy `backend/.env.example` to `backend/.env` and edit values there.
+
+To change environments, set `APP_ENV` and related values before starting the project:
+
+```bash
+APP_ENV=production DEBUG=false docker compose up --build
+```
+
+The backend exposes `/health`, which returns application metadata, uptime, and a live PostgreSQL connectivity check.
