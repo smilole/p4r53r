@@ -1,8 +1,8 @@
 import logging
 
 from telethon import TelegramClient, events
-from config import API_ID, API_HASH, SESSION_NAME
-from db import SessionLocal
+from legacy.config import API_ID, API_HASH, SESSION_NAME
+from legacy.db import SessionLocal
 from models import Message
 from lead_classifier import classify_seo_lead
 

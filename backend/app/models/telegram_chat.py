@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, String
+from sqlalchemy import BigInteger, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -14,6 +14,9 @@ if TYPE_CHECKING:
 
 class TelegramChat(IdMixin, TimestampMixin, Base):
     __tablename__ = "telegram_chats"
+    __table_args__ = (
+        UniqueConstraint("telegram_id", name="uq_telegram_chats_telegram_id"),
+    )
 
     telegram_id: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)

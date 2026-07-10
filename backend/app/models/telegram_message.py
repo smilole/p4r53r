@@ -60,13 +60,6 @@ class TelegramMessage(IdMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
-    is_deleted: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
-        server_default=false(),
-        nullable=False,
-        index=True,
-    )
 
     chat: Mapped[TelegramChat] = relationship(
         back_populates="messages",

@@ -8,7 +8,10 @@ class LeadStatus(StrEnum):
     CLOSED = "CLOSED"
 
 
-class LeadPriority(StrEnum):
-    LOW = "LOW"
-    MEDIUM = "MEDIUM"
-    HIGH = "HIGH"
+class TelegramAccountStatus(StrEnum):
+    INACTIVE = "INACTIVE"
+    CONNECTING = "CONNECTING"
+    ACTIVE = "ACTIVE"
+    FLOOD_WAIT = "FLOOD_WAIT"
+    UNAUTHORIZED = "UNAUTHORIZED"
+    ERROR = "ERROR"

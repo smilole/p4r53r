@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, Enum, ForeignKey, Integer, String, false, text
+import sqlalchemy as sa
+from sqlalchemy import Enum, ForeignKey, Integer, JSON, String, text
+from sqlalchemy.ext.mutable import MutableList
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
-from app.models.enums import LeadPriority, LeadStatus
+from app.models.enums import LeadStatus
 from app.models.mixins import IdMixin, TimestampMixin
 
 if TYPE_CHECKING:
@@ -29,20 +31,13 @@ class Lead(IdMixin, TimestampMixin, Base):
         server_default=text("'NEW'"),
         nullable=False,
     )
-    priority: Mapped[LeadPriority] = mapped_column(
-        Enum(LeadPriority, name="lead_priority"),
-        default=LeadPriority.MEDIUM,
-        server_default=text("'MEDIUM'"),
-        nullable=False,
-    )
     score: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"), nullable=False)
-    manager_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
-    is_archived: Mapped[bool] = mapped_column(
-        Boolean,
-        default=False,
-        server_default=false(),
+    category: Mapped[str | None] = mapped_column(String(50), nullable=True, index=True)
+    matched_keywords: Mapped[list[str]] = mapped_column(
+        MutableList.as_mutable(JSON),
+        default=list,
+        server_default=sa.text("'[]'"),
         nullable=False,
-        index=True,
     )
 
     telegram_message: Mapped[TelegramMessage] = relationship(

@@ -1,8 +1,8 @@
 import asyncio
 import uvicorn
 
-from api import app
-from db import engine, Base
+from legacy.api import app
+from legacy.db import engine, Base
 from telegram_client import start_telegram
 
 

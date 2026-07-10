@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String, Text
-from db import Base
+from legacy.db import Base
 
 class Message(Base):
     __tablename__ = "messages"

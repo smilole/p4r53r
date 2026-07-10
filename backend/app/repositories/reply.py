@@ -9,6 +9,8 @@ class ReplyRepository(BaseRepository[Reply]):
 
     async def list_by_lead_id(self, lead_id: int) -> list[Reply]:
         result = await self.session.scalars(
-            select(Reply).where(Reply.lead_id == lead_id)
+            select(Reply)
+            .where(Reply.lead_id == lead_id)
+            .order_by(Reply.sent_at.asc())
         )
         return list(result)

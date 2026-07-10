@@ -14,7 +14,13 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import register_middleware
-from app.database.session import check_database_connection, close_database_connection
+from app.database.session import (
+    check_database_connection,
+    close_database_connection,
+    get_session_factory,
+)
+from app.telegram.manager import TelegramClientManager
+from app.websocket.manager import ConnectionManager
 
 
 @asynccontextmanager
@@ -30,9 +36,22 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     await check_database_connection()
     logger.info("database connection verified")
 
+    session_factory = get_session_factory()
+    connection_manager = ConnectionManager()
+    application.state.connection_manager = connection_manager
+
+    telegram_manager = TelegramClientManager(
+        settings=settings.telegram,
+        session_factory=session_factory,
+        event_publisher=connection_manager,
+    )
+    application.state.telegram_manager = telegram_manager
+    await telegram_manager.start()
+
     try:
         yield
     finally:
+        await telegram_manager.stop()
         await close_database_connection()
         logger.info("application shutdown")
 

@@ -42,6 +42,7 @@ async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
     session_factory = get_session_factory()
     async with session_factory() as session:
         yield session
+        await session.commit()
 
 
 async def check_database_connection() -> None:

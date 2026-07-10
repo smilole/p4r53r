@@ -46,6 +46,8 @@ services:
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
     ports:
       - "${PORT:-8000}:${PORT:-8000}"
+    volumes:
+      - telegram_sessions:/app/sessions
     depends_on:
       postgres:
         condition: service_healthy
@@ -62,3 +64,4 @@ services:
 
 volumes:
   postgres_data:
+  telegram_sessions:

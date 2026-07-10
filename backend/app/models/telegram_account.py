@@ -2,10 +2,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, String, true
+from sqlalchemy import Boolean, Enum, String, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
+from app.models.enums import TelegramAccountStatus
 from app.models.mixins import IdMixin, TimestampMixin
 
 if TYPE_CHECKING:
@@ -22,6 +23,13 @@ class TelegramAccount(IdMixin, TimestampMixin, Base):
         default=True,
         server_default=true(),
         nullable=False,
+    )
+    status: Mapped[TelegramAccountStatus] = mapped_column(
+        Enum(TelegramAccountStatus, name="telegram_account_status"),
+        default=TelegramAccountStatus.INACTIVE,
+        server_default=TelegramAccountStatus.INACTIVE.value,
+        nullable=False,
+        index=True,
     )
 
     messages: Mapped[list[TelegramMessage]] = relationship(
