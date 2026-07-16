@@ -40,6 +40,10 @@ class LeadService:
         await self.get_lead(lead_id)
         return await self.reply_repository.list_by_lead_id(lead_id)
 
+    async def delete_lead(self, lead_id: int) -> None:
+        lead = await self.get_lead(lead_id)
+        await self.repository.delete(lead)
+
     async def update_status(self, lead_id: int, status: LeadStatus) -> Lead:
         lead = await self.get_lead(lead_id)
         return await self.repository.update(lead, status=status)

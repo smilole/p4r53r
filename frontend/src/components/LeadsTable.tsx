@@ -1,3 +1,4 @@
+import DeleteIcon from "@mui/icons-material/Delete";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Alert,
@@ -20,7 +21,8 @@ import {
 } from "@mui/material";
 import { Fragment, MouseEvent, useMemo, useState } from "react";
 
-import { Lead, LeadStatus, updateLeadStatus } from "../api/leads";
+import { Lead, LeadStatus, deleteLead, updateLeadStatus } from "../api/leads";
+import ConfirmDialog from "./ConfirmDialog";
 import LeadReplyPanel from "./LeadReplyPanel";
 
 const LEAD_STATUSES: LeadStatus[] = ["NEW", "IN_PROGRESS", "ANSWERED", "CLOSED"];
@@ -30,6 +32,7 @@ const MESSAGE_PREVIEW_LENGTH = 100;
 interface LeadsTableProps {
   leads: Lead[];
   onLeadUpdated: (lead: Lead) => void;
+  onLeadDeleted: (id: number) => void;
 }
 
 function formatMessageDate(value: string): string {
@@ -47,7 +50,7 @@ function truncateMessage(text: string): string {
   return `${text.slice(0, MESSAGE_PREVIEW_LENGTH).trimEnd()}...`;
 }
 
-function categoryColor(category: string | null): "default" | "primary" | "secondary" | "success" | "warning" {
+function categoryColor(category: string | null): "default" | "primary" | "secondary" | "success" | "warning" | "error" {
   if (!category) {
     return "default";
   }
@@ -69,10 +72,13 @@ function categoryColor(category: string | null): "default" | "primary" | "second
   return "primary";
 }
 
-export function LeadsTable({ leads, onLeadUpdated }: LeadsTableProps) {
+export function LeadsTable({ leads, onLeadUpdated, onLeadDeleted }: LeadsTableProps) {
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [expandedLeadIds, setExpandedLeadIds] = useState<number[]>([]);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const rows = useMemo(() => leads, [leads]);
 
@@ -106,6 +112,39 @@ export function LeadsTable({ leads, onLeadUpdated }: LeadsTableProps) {
     handleToggleExpanded(leadId);
   };
 
+  const handleDeleteButtonClick = (event: MouseEvent<HTMLButtonElement>, leadId: number) => {
+    event.stopPropagation();
+    setDeleteError(null);
+    setDeleteTargetId(leadId);
+  };
+
+  const handleCancelDelete = () => {
+    if (deleteLoading) {
+      return;
+    }
+    setDeleteTargetId(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (deleteTargetId === null) {
+      return;
+    }
+
+    setDeleteLoading(true);
+    setDeleteError(null);
+
+    try {
+      await deleteLead(deleteTargetId);
+      onLeadDeleted(deleteTargetId);
+      setDeleteTargetId(null);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to delete lead";
+      setDeleteError(message);
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
   return (
     <Stack spacing={3}>
       <Stack spacing={1}>
@@ -118,9 +157,10 @@ export function LeadsTable({ leads, onLeadUpdated }: LeadsTableProps) {
       </Stack>
 
       {updateError ? <Alert severity="error">{updateError}</Alert> : null}
+      {deleteError ? <Alert severity="error">{deleteError}</Alert> : null}
 
       <TableContainer component={Paper} variant="outlined">
-        <Table sx={{ minWidth: 960 }}>
+        <Table sx={{ minWidth: 1020 }}>
           <TableHead>
             <TableRow>
               <TableCell padding="checkbox" />
@@ -130,6 +170,7 @@ export function LeadsTable({ leads, onLeadUpdated }: LeadsTableProps) {
               <TableCell align="right">Score</TableCell>
               <TableCell>Category</TableCell>
               <TableCell>Status</TableCell>
+              <TableCell padding="checkbox" />
             </TableRow>
           </TableHead>
           <TableBody>
@@ -198,9 +239,19 @@ export function LeadsTable({ leads, onLeadUpdated }: LeadsTableProps) {
                         </Select>
                       </FormControl>
                     </TableCell>
+                    <TableCell padding="checkbox">
+                      <IconButton
+                        aria-label="Delete lead"
+                        color="error"
+                        onClick={(event) => handleDeleteButtonClick(event, lead.id)}
+                        size="small"
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell colSpan={7} sx={{ borderBottom: isExpanded ? undefined : 0, p: 0 }}>
+                    <TableCell colSpan={8} sx={{ borderBottom: isExpanded ? undefined : 0, p: 0 }}>
                       <Collapse in={isExpanded} mountOnEnter timeout="auto" unmountOnExit>
                         <LeadReplyPanel leadId={lead.id} />
                       </Collapse>
@@ -211,7 +262,7 @@ export function LeadsTable({ leads, onLeadUpdated }: LeadsTableProps) {
             })}
             {rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7}>
+                <TableCell colSpan={8}>
                   <Typography align="center" color="text.secondary" sx={{ py: 4 }} variant="body2">
                     No leads yet.
                   </Typography>
@@ -221,6 +272,15 @@ export function LeadsTable({ leads, onLeadUpdated }: LeadsTableProps) {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <ConfirmDialog
+        description="Это действие необратимо. Лид и связанные с ним данные будут удалены."
+        loading={deleteLoading}
+        onCancel={handleCancelDelete}
+        onConfirm={() => void handleConfirmDelete()}
+        open={deleteTargetId !== null}
+        title="Удалить лид?"
+      />
     </Stack>
   );
 }

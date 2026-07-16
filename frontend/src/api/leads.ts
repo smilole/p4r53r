@@ -134,6 +134,31 @@ export async function sendReply(leadId: number, text: string): Promise<Reply> {
   return parseJsonResponse<Reply>(response);
 }
 
+export async function deleteLead(id: number): Promise<void> {
+  const response = await fetch(`${API_BASE}/leads/${id}`, {
+    method: "DELETE",
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Request failed with status ${response.status}`;
+
+    try {
+      const payload = (await response.json()) as { detail?: string };
+
+      if (typeof payload.detail === "string" && payload.detail.trim()) {
+        errorMessage = payload.detail;
+      }
+    } catch {
+      // Ignore JSON parsing errors and keep the fallback message.
+    }
+
+    throw new Error(errorMessage);
+  }
+}
+
 function toWebSocketBaseUrl(apiBase: string): string {
   if (apiBase.startsWith("https://")) {
     return apiBase.replace(/^https:\/\//, "wss://");

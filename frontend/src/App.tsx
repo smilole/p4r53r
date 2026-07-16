@@ -3,13 +3,26 @@ import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
-import { Alert, CircularProgress, Container, CssBaseline, Stack, ThemeProvider, createTheme } from "@mui/material";
-import { useEffect, useState } from "react";
+import {
+  Alert,
+  CircularProgress,
+  Container,
+  CssBaseline,
+  Stack,
+  Tab,
+  Tabs,
+  ThemeProvider,
+  createTheme,
+} from "@mui/material";
+import { SyntheticEvent, useEffect, useState } from "react";
 
 import { Lead, createLeadsSocket, fetchLeads } from "./api/leads";
 import { LeadsTable } from "./components/LeadsTable";
+import { ReplyTemplatesManager } from "./components/ReplyTemplatesManager";
 
 const theme = createTheme();
+
+type ActiveTab = "leads" | "reply-templates";
 
 function upsertLead(existingLeads: Lead[], lead: Lead, prepend: boolean): Lead[] {
   const existingIndex = existingLeads.findIndex((item) => item.id === lead.id);
@@ -24,6 +37,7 @@ function upsertLead(existingLeads: Lead[], lead: Lead, prepend: boolean): Lead[]
 }
 
 export function App() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("leads");
   const [leads, setLeads] = useState<Lead[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,23 +66,39 @@ export function App() {
     };
   }, []);
 
+  const handleTabChange = (_event: SyntheticEvent, value: ActiveTab) => {
+    setActiveTab(value);
+  };
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Container component="main" maxWidth="lg" sx={{ py: 4 }}>
-        {isLoading ? (
-          <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 240 }}>
-            <CircularProgress />
-          </Stack>
-        ) : error ? (
-          <Alert severity="error">{error}</Alert>
+        <Tabs onChange={handleTabChange} sx={{ mb: 3 }} value={activeTab}>
+          <Tab label="Leads" value="leads" />
+          <Tab label="Reply Templates" value="reply-templates" />
+        </Tabs>
+
+        {activeTab === "leads" ? (
+          isLoading ? (
+            <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 240 }}>
+              <CircularProgress />
+            </Stack>
+          ) : error ? (
+            <Alert severity="error">{error}</Alert>
+          ) : (
+            <LeadsTable
+              leads={leads}
+              onLeadDeleted={(id) => {
+                setLeads((currentLeads) => currentLeads.filter((lead) => lead.id !== id));
+              }}
+              onLeadUpdated={(lead) => {
+                setLeads((currentLeads) => upsertLead(currentLeads, lead, false));
+              }}
+            />
+          )
         ) : (
-          <LeadsTable
-            leads={leads}
-            onLeadUpdated={(lead) => {
-              setLeads((currentLeads) => upsertLead(currentLeads, lead, false));
-            }}
-          />
+          <ReplyTemplatesManager />
         )}
       </Container>
     </ThemeProvider>
