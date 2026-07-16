@@ -64,14 +64,15 @@ class MessageIngestionService:
                 await session.rollback()
                 return
 
+            sender = await event.get_sender()
             message = await message_repository.create(
                 telegram_chat_id=telegram_chat.id,
                 telegram_account_id=account_id,
                 telegram_message_id=event.id,
                 sender_id=event.sender_id or 0,
-                sender_username=getattr(event.sender, "username", None),
-                sender_first_name=getattr(event.sender, "first_name", None),
-                sender_last_name=getattr(event.sender, "last_name", None),
+                sender_username=getattr(sender, "username", None),
+                sender_first_name=getattr(sender, "first_name", None),
+                sender_last_name=getattr(sender, "last_name", None),
                 text=text,
                 message_date=self._normalize_message_date(event),
                 is_comment=self._is_comment(event),
