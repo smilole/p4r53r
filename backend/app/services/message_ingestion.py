@@ -10,6 +10,7 @@ from telethon import events
 from app.repositories.lead import LeadRepository
 from app.repositories.telegram_chat import TelegramChatRepository
 from app.repositories.telegram_message import TelegramMessageRepository
+from app.services.auto_reply import AutoReplyScheduler
 from app.services.lead_classifier import LeadClassifier
 from app.services.lead_events import LeadEventPublisher
 
@@ -21,9 +22,11 @@ class MessageIngestionService:
         self,
         session_factory: async_sessionmaker[AsyncSession],
         event_publisher: LeadEventPublisher | None = None,
+        auto_reply_scheduler: AutoReplyScheduler | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._event_publisher = event_publisher
+        self._auto_reply_scheduler = auto_reply_scheduler
 
     async def process_event(
         self,
@@ -122,8 +125,11 @@ class MessageIngestionService:
 
             await session.commit()
 
-            if existing_lead is None and self._event_publisher is not None:
-                await self._event_publisher.lead_created(lead)
+            if existing_lead is None:
+                if self._event_publisher is not None:
+                    await self._event_publisher.lead_created(lead)
+                if self._auto_reply_scheduler is not None:
+                    self._auto_reply_scheduler.schedule(lead.id)
 
     async def _get_or_create_chat(
         self,

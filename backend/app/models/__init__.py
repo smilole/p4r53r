@@ -1,3 +1,4 @@
+from app.models.app_settings import AppSettings
 from app.models.enums import LeadStatus, TelegramAccountStatus
 from app.models.lead import Lead
 from app.models.reply import Reply
@@ -7,6 +8,7 @@ from app.models.telegram_chat import TelegramChat
 from app.models.telegram_message import TelegramMessage
 
 __all__ = [
+    "AppSettings",
     "Lead",
     "LeadStatus",
     "Reply",

@@ -19,10 +19,11 @@ import { SyntheticEvent, useEffect, useState } from "react";
 import { Lead, createLeadsSocket, fetchLeads } from "./api/leads";
 import { LeadsTable } from "./components/LeadsTable";
 import { ReplyTemplatesManager } from "./components/ReplyTemplatesManager";
+import { SettingsPanel } from "./components/SettingsPanel";
 
 const theme = createTheme();
 
-type ActiveTab = "leads" | "reply-templates";
+type ActiveTab = "leads" | "reply-templates" | "settings";
 
 function upsertLead(existingLeads: Lead[], lead: Lead, prepend: boolean): Lead[] {
   const existingIndex = existingLeads.findIndex((item) => item.id === lead.id);
@@ -77,6 +78,7 @@ export function App() {
         <Tabs onChange={handleTabChange} sx={{ mb: 3 }} value={activeTab}>
           <Tab label="Leads" value="leads" />
           <Tab label="Reply Templates" value="reply-templates" />
+          <Tab label="Settings" value="settings" />
         </Tabs>
 
         {activeTab === "leads" ? (
@@ -97,8 +99,10 @@ export function App() {
               }}
             />
           )
-        ) : (
+        ) : activeTab === "reply-templates" ? (
           <ReplyTemplatesManager />
+        ) : (
+          <SettingsPanel />
         )}
       </Container>
     </ThemeProvider>

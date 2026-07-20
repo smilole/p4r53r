@@ -10,6 +10,7 @@ from app.core.config import TelegramSettings
 from app.models.enums import TelegramAccountStatus
 from app.models.telegram_account import TelegramAccount
 from app.repositories.telegram_account import TelegramAccountRepository
+from app.services.auto_reply import AutoReplyScheduler
 from app.services.message_ingestion import MessageIngestionService
 from app.telegram.handlers import register_message_handler
 
@@ -30,12 +31,14 @@ class TelegramClientManager:
         settings: TelegramSettings,
         session_factory: async_sessionmaker[AsyncSession],
         event_publisher=None,
+        auto_reply_scheduler: AutoReplyScheduler | None = None,
     ) -> None:
         self._settings = settings
         self._session_factory = session_factory
         self._ingestion_service = MessageIngestionService(
             session_factory,
             event_publisher=event_publisher,
+            auto_reply_scheduler=auto_reply_scheduler,
         )
         self._clients: dict[int, TelegramClient] = {}
 

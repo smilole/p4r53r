@@ -19,6 +19,7 @@ from app.database.session import (
     close_database_connection,
     get_session_factory,
 )
+from app.services.auto_reply import AutoReplyService
 from app.telegram.manager import TelegramClientManager
 from app.websocket.manager import ConnectionManager
 
@@ -40,11 +41,21 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     connection_manager = ConnectionManager()
     application.state.connection_manager = connection_manager
 
+    # AutoReplyService.sender must be a TelegramClientManager, but
+    # TelegramClientManager builds its MessageIngestionService (which needs the
+    # scheduler) inside __init__, before the manager instance exists. Breaking
+    # the cycle: construct AutoReplyService without a sender, hand it to
+    # TelegramClientManager as the scheduler, then assign the now-existing
+    # manager onto auto_reply_service.sender afterwards.
+    auto_reply_service = AutoReplyService(session_factory=session_factory)
+
     telegram_manager = TelegramClientManager(
         settings=settings.telegram,
         session_factory=session_factory,
         event_publisher=connection_manager,
+        auto_reply_scheduler=auto_reply_service,
     )
+    auto_reply_service.sender = telegram_manager
     application.state.telegram_manager = telegram_manager
     await telegram_manager.start()
 

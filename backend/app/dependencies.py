@@ -6,9 +6,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.database.session import get_db_session
+from app.repositories.app_settings import AppSettingsRepository
 from app.repositories.lead import LeadRepository
 from app.repositories.reply import ReplyRepository
 from app.repositories.reply_template import ReplyTemplateRepository
+from app.services.app_settings import AppSettingsService
 from app.services.lead import LeadService
 from app.services.reply_generation import ReplyGenerationService
 from app.services.reply_sending import ReplySendingService
@@ -60,3 +62,9 @@ def get_reply_sending_service(
 
 def get_telegram_manager(request: Request) -> "TelegramClientManager":
     return request.app.state.telegram_manager
+
+
+def get_app_settings_service(
+    session: AsyncSession = Depends(get_session),
+) -> AppSettingsService:
+    return AppSettingsService(AppSettingsRepository(session))
